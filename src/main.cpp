@@ -1,6 +1,6 @@
 #include "ui/main_page.hpp"
 
-#include <QApplication>
+#include <qapplication.h>
 
 auto main(int argc, char** argv) -> int {
     QApplication app(argc, argv);
@@ -8,5 +8,5 @@ auto main(int argc, char** argv) -> int {
     MainPage main_page;
     main_page.show();
 
-    return app.exec();
+    return QApplication::exec();
 }

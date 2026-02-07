@@ -12,4 +12,4 @@ add_library(ui_lib STATIC
     main_page.ui
 )
 
-target_link_libraries(ui_lib PUBLIC Qt6::Widgets)
+target_link_libraries(ui_lib PUBLIC Qt6::Widgets ${OpenCV_LIBS})
