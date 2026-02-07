@@ -1,14 +1,14 @@
-file(GLOB_RECURSE CORE_SOURCES
+file(GLOB_RECURSE UI_SOURCES
     "*.cpp"
 )
 
-file(GLOB_RECURSE CORE_HEADERS
+file(GLOB_RECURSE UI_HEADERS
     "*.hpp"
 )
 
 add_library(ui_lib STATIC
-    ${CORE_SOURCES}
-    ${CORE_HEADERS}
+    ${UI_SOURCES}
+    ${UI_HEADERS}
     main_page.ui
 )
 

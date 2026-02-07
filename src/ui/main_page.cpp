@@ -2,10 +2,11 @@
 
 #include "ui_main_page.h"
 
+#include <memory>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 
-MainPage::MainPage(QWidget* parent) : QWidget(parent), ui_(new Ui::main_page) {
+MainPage::MainPage(QWidget* parent) : QWidget(parent), ui_(std::make_unique<Ui::main_page>()) {
     ui_->setupUi(this);
 
     // Initialize UI texts
@@ -13,8 +14,8 @@ MainPage::MainPage(QWidget* parent) : QWidget(parent), ui_(new Ui::main_page) {
     ui_->port_input->setText("8080");
 
     // Add validators to lineEdits
-    QRegularExpression regex("^[0-9a-zA-Z.]*$");
-    QRegularExpressionValidator* validator = new QRegularExpressionValidator(regex, this);
+    const QRegularExpression regex("^[0-9a-zA-Z.:]*$");
+    const auto validator = new QRegularExpressionValidator(regex, this);
     ui_->ip_input->setValidator(validator);
     ui_->port_input->setValidator(validator);
 
@@ -23,12 +24,10 @@ MainPage::MainPage(QWidget* parent) : QWidget(parent), ui_(new Ui::main_page) {
             &MainPage::on_webcam_connect_btn_toggled);
 }
 
-MainPage::~MainPage() {
-    delete ui_;
-}
+MainPage::~MainPage() = default;
 
 void MainPage::on_webcam_connect_btn_toggled(bool checked) {
-    QString btn_text = checked ? "断开视频流" : "连接视频流";
+    const QString btn_text = checked ? "断开视频流" : "连接视频流";
 
     ui_->webcam_connect_btn->setText(btn_text);
 }
