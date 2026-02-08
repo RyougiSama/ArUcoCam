@@ -1,9 +1,8 @@
 #pragma once
 
-#include "video_worker.hpp"
-
 #include <memory>
-#include <optional>
+#include <qimage.h>
+#include <qobject.h>
 #include <qpixmap.h>
 #include <qwidget.h>
 
@@ -14,6 +13,8 @@ class main_page;
 } // namespace Ui
 QT_END_NAMESPACE
 
+class VideoWorker;
+
 class MainPage : public QWidget {
     Q_OBJECT
 
@@ -21,21 +22,28 @@ public:
     explicit MainPage(QWidget* parent = nullptr);
     ~MainPage() override;
 
-    [[nodiscard]]
-    static auto cvmat_to_qpixmap(const cv::Mat& mat) -> std::optional<QPixmap>;
+private:
+    void init_video_stream();
+    void set_stream_ui();
+    void reset_stream_ui();
 
 private slots:
-    void on_webcam_connect_btn_toggled(bool checked);
+    void handle_webcam_connect_btn_toggled(bool checked);
+    void handle_new_frame_ready(const QImage& frame);
+    void handle_stream_error_occur(const QString& err_msg);
+    void handle_fps_updated(double fps);
 
-    // Video stream
-    void on_video_frame_fresh();
+signals:
+    // Emit this signal to start video capture
+    void start_video_work(const QString& stream_url);
+    // Emit this signal to stop video capture
+    void stop_video_work();
 
 private:
     std::unique_ptr<Ui::main_page> ui_;
 
     // Video stream
-    QTimer* frame_timer_;
-    VideoWorker video_stream_;
-
-    static constexpr int display_fps{30};
+    QThread* work_thread_;
+    VideoWorker* video_worker_;
+    bool stream_error_shown_{false};
 };
