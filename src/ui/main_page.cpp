@@ -10,9 +10,9 @@
 #include <qnamespace.h>
 #include <qobject.h>
 #include <qpixmap.h>
+#include <qpushbutton.h>
 #include <qregularexpression.h>
 #include <qthread.h>
-#include <qtimer.h>
 #include <qvalidator.h>
 
 void MainPage::init_video_stream() {
@@ -25,8 +25,20 @@ void MainPage::init_video_stream() {
     connect(video_worker_, &VideoWorker::stream_error_occur, this,
             &MainPage::handle_stream_error_occur);
     connect(video_worker_, &VideoWorker::fps_updated, this, &MainPage::handle_fps_updated);
+    connect(this, &MainPage::display_prep_img, video_worker_,
+            &VideoWorker::handle_display_prep_img);
 
     work_thread_->start();
+}
+
+void MainPage::init_method_combo() {
+    ui_->img_proc_method_combo->addItem("My Way");
+    ui_->img_proc_method_combo->addItem("CLAHE");
+
+    connect(this, &MainPage::use_preprocess_method, video_worker_,
+            &VideoWorker::handle_use_preprocess_method);
+    connect(this, &MainPage::cancel_preprocess_method, video_worker_,
+            &VideoWorker::handle_cancel_preprocess_method);
 }
 
 MainPage::MainPage(QWidget* parent)
@@ -37,6 +49,9 @@ MainPage::MainPage(QWidget* parent)
     // Initialize UI texts
     ui_->webcam_connect_btn->setText("连接视频流");
     ui_->port_input_line->setText("8080");
+    ui_->use_img_proc_btn->setText("开启图像处理");
+    ui_->display_processed_btn->setText("显示处理后图像");
+    init_method_combo();
 
     // Add validators to lineEdits
     const QRegularExpression regex("^[0-9a-zA-Z.:]*$");
@@ -47,9 +62,13 @@ MainPage::MainPage(QWidget* parent)
     // Video setup
     init_video_stream();
 
-    // Connnect signals to slots
+    // Connnect signals to slots for UI
     connect(ui_->webcam_connect_btn, &QPushButton::clicked, this,
-            &MainPage::handle_webcam_connect_btn_toggled);
+            &MainPage::handle_webcam_connect_btn_checked);
+    connect(ui_->use_img_proc_btn, &QPushButton::clicked, this,
+            &MainPage::handle_use_img_proc_btn_checked);
+    connect(ui_->display_processed_btn, &QPushButton::clicked, this,
+            &MainPage::handle_display_processed_btn_checked);
 }
 
 MainPage::~MainPage() {
@@ -71,7 +90,7 @@ void MainPage::reset_stream_ui() {
     stream_error_shown_ = false;
 }
 
-void MainPage::handle_webcam_connect_btn_toggled(bool checked) {
+void MainPage::handle_webcam_connect_btn_checked(bool checked) {
     if (checked) {
         stream_error_shown_ = false;
         const auto stream_url = QString("http://%1:%2/video")
@@ -83,6 +102,28 @@ void MainPage::handle_webcam_connect_btn_toggled(bool checked) {
     } else {
         emit stop_video_work();
         reset_stream_ui();
+    }
+}
+
+void MainPage::handle_use_img_proc_btn_checked(bool checked) {
+    if (checked) {
+        emit use_preprocess_method(ui_->img_proc_method_combo->currentIndex());
+        ui_->img_proc_method_combo->setEnabled(false);
+        ui_->use_img_proc_btn->setText("关闭图像处理");
+    } else {
+        emit cancel_preprocess_method();
+        ui_->img_proc_method_combo->setEnabled(true);
+        ui_->use_img_proc_btn->setText("开启图像处理");
+    }
+}
+
+void MainPage::handle_display_processed_btn_checked(bool checked) {
+    if (checked) {
+        emit display_prep_img(true);
+        ui_->display_processed_btn->setText("显示处理前图像");
+    } else {
+        emit display_prep_img(false);
+        ui_->display_processed_btn->setText("显示处理后图像");
     }
 }
 

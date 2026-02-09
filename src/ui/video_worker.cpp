@@ -1,24 +1,28 @@
 #include "video_worker.hpp"
 
+#include "image_preprocess.hpp"
+
 #include <opencv2/core/mat.hpp>
+#include <opencv2/imgproc.hpp>
 #include <optional>
+#include <qimage.h>
 #include <qstring.h>
 
 namespace {
 auto mat_to_qimage(const cv::Mat& mat) -> std::optional<QImage> {
     if (mat.type() == CV_8UC1) {
-        QImage image(mat.data, mat.cols, mat.rows, static_cast<qsizetype>(mat.step),
-                     QImage::Format_Grayscale8);
+        const QImage image(mat.data, mat.cols, mat.rows, static_cast<qsizetype>(mat.step),
+                           QImage::Format_Grayscale8);
         return image.copy();
     }
     if (mat.type() == CV_8UC3) {
-        QImage image(mat.data, mat.cols, mat.rows, static_cast<qsizetype>(mat.step),
-                     QImage::Format_BGR888);
+        const QImage image(mat.data, mat.cols, mat.rows, static_cast<qsizetype>(mat.step),
+                           QImage::Format_BGR888);
         return image.copy();
     }
     if (mat.type() == CV_8UC4) {
-        QImage image(mat.data, mat.cols, mat.rows, static_cast<qsizetype>(mat.step),
-                     QImage::Format_RGBA8888);
+        const QImage image(mat.data, mat.cols, mat.rows, static_cast<qsizetype>(mat.step),
+                           QImage::Format_RGBA8888);
         return image.copy();
     }
 
@@ -26,9 +30,10 @@ auto mat_to_qimage(const cv::Mat& mat) -> std::optional<QImage> {
 }
 } // namespace
 
-VideoWorker::VideoWorker() : is_working_(false), frame_timer_(new QTimer(this)) {
+VideoWorker::VideoWorker()
+    : is_working_(false), frame_timer_(new QTimer(this)), display_prep_img_(false) {
     frame_timer_->setTimerType(Qt::PreciseTimer);
-    frame_timer_->setInterval(1000 / 60);
+    frame_timer_->setInterval(1000 / 60); // Frame refresh interval
     connect(frame_timer_, &QTimer::timeout, this, &VideoWorker::grab_frame);
 }
 
@@ -72,6 +77,27 @@ void VideoWorker::stop_working() {
     frame_times_ns_.clear();
 }
 
+void VideoWorker::handle_use_preprocess_method(int combo_id) {
+    switch (combo_id) {
+        case 0:
+            img_prep_.curr_prep_method = PreprocessMethod::My_Way;
+            break;
+        case 1:
+            img_prep_.curr_prep_method = PreprocessMethod::CLAHE;
+            break;
+        default:
+            break;
+    }
+}
+
+void VideoWorker::handle_cancel_preprocess_method() {
+    img_prep_.curr_prep_method = PreprocessMethod::None;
+}
+
+void VideoWorker::handle_display_prep_img(bool display) {
+    display_prep_img_ = display;
+}
+
 void VideoWorker::grab_frame() {
     if (!is_working_) {
         frame_timer_->stop();
@@ -79,18 +105,30 @@ void VideoWorker::grab_frame() {
         return;
     }
 
-    cv::Mat frame;
-    cap_ >> frame;
-    if (frame.empty()) {
+    cv::Mat raw_frame;
+    cap_ >> raw_frame;
+    if (raw_frame.empty()) {
         is_working_ = false;
         frame_timer_->stop();
         close_stream();
         emit stream_error_occur("读取到空帧!");
         return;
     }
+    // Preprocess input frame
+    cv::Mat prep_img;
+    cv::cvtColor(raw_frame, prep_img, cv::COLOR_BGR2GRAY);
+    prep_img = img_prep_(prep_img);
 
-    const auto image_opt = mat_to_qimage(frame);
-    if (!image_opt) {
+    // Send image to display
+    std::optional<QImage> disp_image_opt;
+
+    if (display_prep_img_ && (img_prep_.curr_prep_method != PreprocessMethod::None)) {
+        disp_image_opt = mat_to_qimage(prep_img);
+    } else {
+        disp_image_opt = mat_to_qimage(raw_frame);
+    }
+
+    if (!disp_image_opt) {
         is_working_ = false;
         frame_timer_->stop();
         close_stream();
@@ -99,8 +137,9 @@ void VideoWorker::grab_frame() {
         return;
     }
 
-    emit new_frame_ready(image_opt.value());
+    emit new_frame_ready(disp_image_opt.value());
 
+    // Fps fresh
     const auto now_ns = fps_timer_.nsecsElapsed();
     frame_times_ns_.push_back(now_ns);
     while (frame_times_ns_.size() > 60) {
