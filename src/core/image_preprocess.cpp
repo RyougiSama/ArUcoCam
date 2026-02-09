@@ -4,11 +4,11 @@
 #include <opencv2/imgproc.hpp>
 
 auto ImagePreprocess::operator()(const cv::Mat& raw_img) const -> cv::Mat {
-    switch (curr_prep_method) {
+    switch (curr_prep_method_) {
         case PreprocessMethod::None:
             return raw_img;
         case PreprocessMethod::My_Way: {
-            return raw_img;
+            return my_prep_way_.process(raw_img);
         }
         case PreprocessMethod::CLAHE: {
             cv::Mat processed_img;

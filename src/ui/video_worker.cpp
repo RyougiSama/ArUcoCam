@@ -80,10 +80,10 @@ void VideoWorker::stop_working() {
 void VideoWorker::handle_use_preprocess_method(int combo_id) {
     switch (combo_id) {
         case 0:
-            img_prep_.curr_prep_method = PreprocessMethod::My_Way;
+            img_prep_.curr_prep_method_ = PreprocessMethod::My_Way;
             break;
         case 1:
-            img_prep_.curr_prep_method = PreprocessMethod::CLAHE;
+            img_prep_.curr_prep_method_ = PreprocessMethod::CLAHE;
             break;
         default:
             break;
@@ -91,7 +91,7 @@ void VideoWorker::handle_use_preprocess_method(int combo_id) {
 }
 
 void VideoWorker::handle_cancel_preprocess_method() {
-    img_prep_.curr_prep_method = PreprocessMethod::None;
+    img_prep_.curr_prep_method_ = PreprocessMethod::None;
 }
 
 void VideoWorker::handle_display_prep_img(bool display) {
@@ -122,7 +122,7 @@ void VideoWorker::grab_frame() {
     // Send image to display
     std::optional<QImage> disp_image_opt;
 
-    if (display_prep_img_ && (img_prep_.curr_prep_method != PreprocessMethod::None)) {
+    if (display_prep_img_ && (img_prep_.curr_prep_method_ != PreprocessMethod::None)) {
         disp_image_opt = mat_to_qimage(prep_img);
     } else {
         disp_image_opt = mat_to_qimage(raw_frame);

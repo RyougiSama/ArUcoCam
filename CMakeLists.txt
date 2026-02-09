@@ -30,4 +30,11 @@ add_compile_definitions(
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 find_package(OpenCV REQUIRED)
 
+
 add_subdirectory(src)
+
+# Unit tests
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+  enable_testing()
+  add_subdirectory(tests)
+endif()
