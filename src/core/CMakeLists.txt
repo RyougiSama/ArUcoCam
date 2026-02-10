@@ -1,11 +1,13 @@
 file(GLOB_RECURSE CORE_SOURCES
     "*.cpp"
     "prep_methods/*.cpp"
+    "aruco/*.cpp"
 )
 
 file(GLOB_RECURSE CORE_HEADERS
     "*.hpp"
     "prep_methods/*.hpp"
+    "aruco/*.hpp"
 )
 
 add_library(core_lib STATIC

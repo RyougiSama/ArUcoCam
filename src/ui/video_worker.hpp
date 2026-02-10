@@ -2,7 +2,6 @@
 
 #include "image_preprocess.hpp"
 
-#include <atomic>
 #include <deque>
 #include <opencv2/videoio.hpp>
 #include <qelapsedtimer.h>
@@ -37,7 +36,7 @@ signals:
 private:
     // Video stream
     cv::VideoCapture cap_;
-    std::atomic<bool> is_working_;
+    bool is_working_;
     QTimer* frame_timer_;
     // Fps counter
     QElapsedTimer fps_timer_;
