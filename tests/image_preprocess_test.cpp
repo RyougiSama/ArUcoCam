@@ -1,9 +1,9 @@
 #include "aruco/aruco_detector.hpp"
+#include "aruco/calibration.hpp"
 #include "prep_methods/my_prep_way.hpp"
 
 #include <gtest/gtest.h>
 #include <iostream>
-#include <opencv2/aruco.hpp>
 #include <opencv2/core.hpp>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/highgui.hpp>
@@ -28,51 +28,38 @@ TEST(MyPreprocessAlgorithm, clip_test) {
     EXPECT_EQ(max_val, 8);
 }
 
-TEST(MyArucoDetector, DISABLED_detect) {
+TEST(MyArucoDetector, detect) {
     MyArucoDetector aruco_detector;
     const std::string img_path = "/home/shiki/CodeSpaces/CppProjects/ArUcoCam/images/img_0.png";
     auto mat = cv::imread(img_path);
 
-    cv::Ptr<cv::aruco::Dictionary> dictionary =
-        cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250);
-
-    cv::Mat marker;
-    cv::aruco::drawMarker(dictionary, 0, 200, marker);
-    cv::imwrite("marker0.png", marker);
-
-    std::vector<int> ids;
-    std::vector<std::vector<cv::Point2f>> corners;
-    cv::aruco::detectMarkers(mat, dictionary, corners, ids);
-    if (ids.size() > 0) {
-        cv::aruco::drawDetectedMarkers(mat, corners, ids);
-    }
-    cv::imshow("out", mat);
-    cv::waitKey(0);
-    cv::destroyAllWindows();
-
-    // auto [ids, corners] = aruco_detector.detect(mat);
-    // EXPECT_EQ(corners.size(), 1);
-    // EXPECT_EQ(ids.size(), 1);
-    // EXPECT_EQ(ids[0], 0);
+    auto [ids, corners] = aruco_detector.detect(mat);
+    EXPECT_EQ(corners.size(), 1);
+    EXPECT_EQ(ids.size(), 1);
+    EXPECT_EQ(ids[0], 0);
 }
 
-TEST(MyArucoDetector, real_time_stream) {
+TEST(Calibration, load_calibratoin_params) {
+    CameraCalibrator calibrator;
+    ASSERT_TRUE(calibrator.load_calibration_params(
+        "/home/shiki/CodeSpaces/CppProjects/ArUcoCam/data/calibration_params.yaml"));
+}
+
+#if 0
+TEST(MyArucoDetector, DISABLED_real_time_stream) {
     const std::string url = "http://10.136.175.147:8080/video";
     cv::VideoCapture cap(url);
 
     ASSERT_TRUE(cap.isOpened()) << "无法打开流\n";
 
-    cv::Ptr<cv::aruco::Dictionary> dictionary =
-        cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250);
+    MyArucoDetector detector;
 
     cv::Mat frame;
     while (true) {
         cap >> frame;
         ASSERT_FALSE(frame.empty());
 
-        std::vector<int> ids;
-        std::vector<std::vector<cv::Point2f>> corners;
-        cv::aruco::detectMarkers(frame, dictionary, corners, ids);
+        auto [ids, corners] = detector.detect(frame);
         if (ids.size() > 0) {
             cv::aruco::drawDetectedMarkers(frame, corners, ids);
         }
@@ -88,3 +75,4 @@ TEST(MyArucoDetector, real_time_stream) {
     cap.release();
     cv::destroyAllWindows();
 }
+#endif

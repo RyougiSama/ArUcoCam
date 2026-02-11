@@ -33,7 +33,7 @@ Checks: >
   -readability-else-after-return,
   -readability-named-parameter,
   -readability-redundant-access-specifiers,
-
+  -readability-avoid-unconditional-preprocessor-if
 # 警告视为错误
 WarningsAsErrors: ''
 

@@ -1,0 +1,9 @@
+[requires]
+opencv/4.12.0
+
+[generators]
+CMakeToolchain
+CMakeDeps
+
+[options]
+opencv/*:with_qt=False
