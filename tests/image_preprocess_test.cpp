@@ -6,6 +6,7 @@
 #include <iostream>
 #include <opencv2/core.hpp>
 #include <opencv2/core/mat.hpp>
+#include <opencv2/core/operations.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/videoio.hpp>
@@ -29,21 +30,24 @@ TEST(MyPreprocessAlgorithm, clip_test) {
 }
 
 TEST(MyArucoDetector, detect) {
-    MyArucoDetector aruco_detector;
-    const std::string img_path = "/home/shiki/CodeSpaces/CppProjects/ArUcoCam/images/img_0.png";
-    auto mat = cv::imread(img_path);
-
-    auto [ids, corners] = aruco_detector.detect(mat);
-    EXPECT_EQ(corners.size(), 1);
-    EXPECT_EQ(ids.size(), 1);
-    EXPECT_EQ(ids[0], 0);
-}
-
-TEST(Calibration, load_calibratoin_params) {
     CameraCalibrator calibrator;
     ASSERT_TRUE(calibrator.load_calibration_params(
         "/home/shiki/CodeSpaces/CppProjects/ArUcoCam/data/calibration_params.yaml"));
+    MyArucoDetector aruco_detector(calibrator.take_calibration_params(), 40);
+    const std::string img_path = "/home/shiki/CodeSpaces/CppProjects/ArUcoCam/images/img_0.png";
+    auto mat = cv::imread(img_path);
+
+    auto [ids, corners_vec] = aruco_detector.detect(mat);
+    EXPECT_EQ(corners_vec.size(), 1);
+    EXPECT_EQ(ids.size(), 1);
+    EXPECT_EQ(ids[0], 0);
+
+    const auto pose_opt = aruco_detector.calc_aruco_pose(corners_vec[0]);
+    ASSERT_TRUE(pose_opt);
+    pose_opt.value().print_data();
 }
+
+// TEST(Calibration, load_calibratoin_params) {}
 
 #if 0
 TEST(MyArucoDetector, DISABLED_real_time_stream) {
@@ -52,7 +56,7 @@ TEST(MyArucoDetector, DISABLED_real_time_stream) {
 
     ASSERT_TRUE(cap.isOpened()) << "无法打开流\n";
 
-    MyArucoDetector detector;
+    MyArucoDetector detector(40.0);
 
     cv::Mat frame;
     while (true) {
