@@ -1,7 +1,9 @@
 #include "video_worker.hpp"
 
+#include "aruco/aruco_detector.hpp"
 #include "image_preprocess.hpp"
 
+#include <cstddef>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/imgproc.hpp>
 #include <optional>
@@ -31,7 +33,8 @@ auto mat_to_qimage(const cv::Mat& mat) -> std::optional<QImage> {
 } // namespace
 
 VideoWorker::VideoWorker()
-    : is_working_(false), frame_timer_(new QTimer(this)), display_prep_img_(false) {
+    : is_working_(false), frame_timer_(new QTimer(this)), display_prep_img_(false),
+      aruco_detector_(MyArucoDetector::create_default_detector()), run_aruco_detect_(false) {
     frame_timer_->setTimerType(Qt::PreciseTimer);
     frame_timer_->setInterval(1000 / 60); // Frame refresh interval
     connect(frame_timer_, &QTimer::timeout, this, &VideoWorker::grab_frame);
@@ -94,10 +97,6 @@ void VideoWorker::handle_cancel_preprocess_method() {
     img_prep_.curr_prep_method_ = PreprocessMethod::None;
 }
 
-void VideoWorker::handle_display_prep_img(bool display) {
-    display_prep_img_ = display;
-}
-
 void VideoWorker::grab_frame() {
     if (!is_working_) {
         frame_timer_->stop();
@@ -119,6 +118,22 @@ void VideoWorker::grab_frame() {
     cv::cvtColor(raw_frame, prep_img, cv::COLOR_BGR2GRAY);
     prep_img = img_prep_(prep_img);
 
+    // ArUco detection
+    if (run_aruco_detect_) {
+        const auto [ids, corners_vec] = aruco_detector_.detect(prep_img);
+        for (size_t i{}; i < ids.size(); ++i) {
+            const auto aruco_pos_opt = aruco_detector_.calc_aruco_pose(corners_vec[i]);
+            if (!aruco_pos_opt) {
+                continue;
+            }
+            emit aruco_data_updated(ids[i], aruco_pos_opt->distance, aruco_pos_opt->roll,
+                                    aruco_pos_opt->pitch, aruco_pos_opt->yaw);
+
+            aruco_detector_.draw_frame_axes(raw_frame, aruco_pos_opt->rvec, aruco_pos_opt->tvec);
+            break;
+        }
+    }
+
     // Send image to display
     std::optional<QImage> disp_image_opt;
 
@@ -137,7 +152,7 @@ void VideoWorker::grab_frame() {
         return;
     }
 
-    emit new_frame_ready(disp_image_opt.value());
+    emit new_frame_ready(*disp_image_opt);
 
     // Fps fresh
     const auto now_ns = fps_timer_.nsecsElapsed();

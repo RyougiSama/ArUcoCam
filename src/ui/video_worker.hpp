@@ -1,5 +1,6 @@
 #pragma once
 
+#include "aruco/aruco_detector.hpp"
 #include "image_preprocess.hpp"
 
 #include <deque>
@@ -22,7 +23,8 @@ public slots:
     void stop_working();
     void handle_use_preprocess_method(int combo_id);
     void handle_cancel_preprocess_method();
-    void handle_display_prep_img(bool display);
+    void handle_display_prep_img(bool display) { display_prep_img_ = display; }
+    void handle_run_aruco_detect(bool run) { run_aruco_detect_ = run; }
 
 private:
     void grab_frame();
@@ -32,6 +34,7 @@ signals:
     void new_frame_ready(const QImage& frame);
     void stream_error_occur(const QString& err_msg);
     void fps_updated(double fps);
+    void aruco_data_updated(int id, double distance, double roll, double pitch, double yaw);
 
 private:
     // Video stream
@@ -41,7 +44,10 @@ private:
     // Fps counter
     QElapsedTimer fps_timer_;
     std::deque<qint64> frame_times_ns_;
-    // Image preprocess
+    // Image preprocessing
     ImagePreprocess img_prep_;
     bool display_prep_img_;
+    // ArUco detection
+    MyArucoDetector aruco_detector_;
+    bool run_aruco_detect_;
 };

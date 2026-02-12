@@ -32,11 +32,13 @@ private slots:
     void handle_webcam_connect_btn_checked(bool checked);
     void handle_use_img_proc_btn_checked(bool checked);
     void handle_display_processed_btn_checked(bool checked);
+    void handle_aruco_detect_btn_checked(bool checked);
 
     // Video stream
     void handle_new_frame_ready(const QImage& frame);
     void handle_stream_error_occur(const QString& err_msg);
     void handle_fps_updated(double fps);
+    void handle_aruco_data_updated(int id, double distance, double roll, double pitch, double yaw);
 
 signals:
     // Emit this signal to start video capture
@@ -46,7 +48,6 @@ signals:
     // Image preprocess
     void use_preprocess_method(int combo_id);
     void cancel_preprocess_method();
-    void display_prep_img(bool display);
 
 private:
     std::unique_ptr<Ui::main_page> ui_;

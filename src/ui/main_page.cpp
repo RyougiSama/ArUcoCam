@@ -25,8 +25,12 @@ void MainPage::init_video_stream() {
     connect(video_worker_, &VideoWorker::stream_error_occur, this,
             &MainPage::handle_stream_error_occur);
     connect(video_worker_, &VideoWorker::fps_updated, this, &MainPage::handle_fps_updated);
-    connect(this, &MainPage::display_prep_img, video_worker_,
+    connect(ui_->display_processed_btn, &QPushButton::clicked, video_worker_,
             &VideoWorker::handle_display_prep_img);
+    connect(ui_->aruco_detect_btn, &QPushButton::clicked, video_worker_,
+            &VideoWorker::handle_run_aruco_detect);
+    connect(video_worker_, &VideoWorker::aruco_data_updated, this,
+            &MainPage::handle_aruco_data_updated);
 
     work_thread_->start();
 }
@@ -51,6 +55,7 @@ MainPage::MainPage(QWidget* parent)
     ui_->port_input_line->setText("8080");
     ui_->use_img_proc_btn->setText("开启图像处理");
     ui_->display_processed_btn->setText("显示处理后图像");
+    ui_->aruco_detect_btn->setText("开启ArUco检测");
     init_method_combo();
 
     // Add validators to lineEdits
@@ -69,6 +74,8 @@ MainPage::MainPage(QWidget* parent)
             &MainPage::handle_use_img_proc_btn_checked);
     connect(ui_->display_processed_btn, &QPushButton::clicked, this,
             &MainPage::handle_display_processed_btn_checked);
+    connect(ui_->aruco_detect_btn, &QPushButton::clicked, this,
+            &MainPage::handle_aruco_detect_btn_checked);
 }
 
 MainPage::~MainPage() {
@@ -119,11 +126,22 @@ void MainPage::handle_use_img_proc_btn_checked(bool checked) {
 
 void MainPage::handle_display_processed_btn_checked(bool checked) {
     if (checked) {
-        emit display_prep_img(true);
         ui_->display_processed_btn->setText("显示处理前图像");
     } else {
-        emit display_prep_img(false);
         ui_->display_processed_btn->setText("显示处理后图像");
+        ui_->aruco_id_label->setText("ID: --");
+        ui_->distance_label->setText("Distance: -- mm");
+        ui_->roll_label->setText("Roll: --");
+        ui_->pitch_label->setText("Pitch: --");
+        ui_->yaw_label->setText("Yaw: --");
+    }
+}
+
+void MainPage::handle_aruco_detect_btn_checked(bool checked) {
+    if (checked) {
+        ui_->aruco_detect_btn->setText("关闭ArUco检测");
+    } else {
+        ui_->aruco_detect_btn->setText("开启ArUco检测");
     }
 }
 
@@ -152,4 +170,13 @@ void MainPage::handle_stream_error_occur(const QString& err_msg) {
 
 void MainPage::handle_fps_updated(double fps) {
     ui_->fps_label->setText(QString("FPS: %1").arg(fps, 0, 'f', 1));
+}
+
+void MainPage::handle_aruco_data_updated(int id, double distance, double roll, double pitch,
+                                         double yaw) {
+    ui_->aruco_id_label->setText(QString("ID: %1").arg(id));
+    ui_->distance_label->setText(QString("Distance: %1 mm").arg(distance, 0, 'f', 1));
+    ui_->roll_label->setText(QString("Roll: %1").arg(roll, 0, 'f', 1));
+    ui_->pitch_label->setText(QString("Pitch: %1").arg(pitch, 0, 'f', 1));
+    ui_->yaw_label->setText(QString("Yaw: %1").arg(yaw, 0, 'f', 1));
 }

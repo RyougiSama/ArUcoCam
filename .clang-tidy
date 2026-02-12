@@ -38,7 +38,7 @@ Checks: >
 WarningsAsErrors: ''
 
 # 头文件过滤器 - 只检查项目自己的文件
-HeaderFilterRegex: '^.*/cv_learn/(src|inc)/.*'
+# HeaderFilterRegex: '^.*/cv_learn/(src|inc)/.*'
 
 # 格式化风格 (与 clang-format 对应)
 FormatStyle: file
@@ -52,10 +52,24 @@ CheckOptions:
     value: CamelCase
   - key: readability-identifier-naming.VariableCase
     value: lower_case
+  - key: readability-identifier-naming.ConstexprVariableCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.ConstantCase
+    value: lower_case
+  - key: readability-identifier-naming.GlobalConstantCase
+    value: lower_case
+  - key: readability-identifier-naming.LocalConstantCase
+    value: lower_case
+  - key: readability-identifier-naming.StaticConstantCase
+    value: lower_case
+  - key: readability-identifier-naming.ClassConstantCase
+    value: lower_case
   - key: readability-identifier-naming.ParameterCase
     value: lower_case
   - key: readability-identifier-naming.EnumCase
     value: CamelCase
+  - key: readability-identifier-naming.EnumConstantCase
+    value: aNy_CasE
   - key: readability-identifier-naming.MemberCase
     value: lower_case
   - key: readability-identifier-naming.PrivateMemberSuffix
@@ -67,7 +81,7 @@ CheckOptions:
   - key: readability-function-size.LineThreshold
     value: '100'
   - key: readability-function-size.StatementThreshold
-    value: '50'
+    value: '80'
   - key: readability-function-size.BranchThreshold
     value: '10'
   

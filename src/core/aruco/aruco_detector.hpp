@@ -26,12 +26,17 @@ struct ArucoData {
     double roll;
     double pitch;
     double yaw;
+    cv::Mat rvec;
+    cv::Mat tvec;
 };
 
 class MyArucoDetector {
 public:
     MyArucoDetector(CalibrationParams calib_params, double marker_length,
                     cv::aruco::PredefinedDictionaryType dict_name = cv::aruco::DICT_6X6_250);
+
+    [[nodiscard]]
+    static auto create_default_detector() -> MyArucoDetector;
 
     [[nodiscard]]
     auto detect(const cv::Mat& img) -> std::tuple<ArucoIds, ArucoCornersVec>;
@@ -42,6 +47,9 @@ public:
     void set_detect_dict(cv::aruco::PredefinedDictionaryType dict_name) {
         detect_dict_ = cv::aruco::getPredefinedDictionary(dict_name);
     }
+
+    void draw_frame_axes(cv::Mat& image, const cv::Mat& rvec, const cv::Mat& tvec,
+                         double length = 1.0);
 
 private:
     static auto make_obj_points(double marker_length) -> cv::Mat;

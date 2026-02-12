@@ -3,6 +3,7 @@
 #include "aruco/calibration.hpp"
 
 #include <cmath>
+#include <exception>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/core.hpp>
 #include <opencv2/core/cvdef.h>
@@ -12,6 +13,7 @@
 #include <opencv2/objdetect/aruco_detector.hpp>
 #include <opencv2/objdetect/aruco_dictionary.hpp>
 #include <optional>
+#include <print>
 #include <tuple>
 #include <utility>
 
@@ -74,6 +76,19 @@ MyArucoDetector::MyArucoDetector(CalibrationParams calib_params, double marker_l
       calib_params_(std::move(calib_params)), marker_length_(marker_length),
       obj_points_(make_obj_points(marker_length_)) {}
 
+auto MyArucoDetector::create_default_detector() -> MyArucoDetector {
+    CameraCalibrator calibrator;
+    constexpr auto CALIBRATION_FILE =
+        "/home/shiki/CodeSpaces/CppProjects/ArUcoCam/data/calibration_params.yaml";
+
+    if (!calibrator.load_calibration_params(CALIBRATION_FILE)) {
+        std::println(stderr, "Fatal: failed to load calibration file: {}", CALIBRATION_FILE);
+        std::terminate();
+    }
+
+    return {calibrator.take_calibration_params(), 40};
+}
+
 auto MyArucoDetector::detect(const cv::Mat& img) -> std::tuple<ArucoIds, ArucoCornersVec> {
     ArucoIds ids;
     ArucoCornersVec corners;
@@ -104,5 +119,12 @@ auto MyArucoDetector::calc_aruco_pose(const ArucoCorners& corners) -> std::optio
     const auto pitch = euler_angles.at<double>(1) * 180.0 / CV_PI;
     const auto yaw = euler_angles.at<double>(2) * 180.0 / CV_PI;
 
-    return ArucoData{.distance = dist, .roll = roll, .pitch = pitch, .yaw = yaw};
+    return ArucoData{
+        .distance = dist, .roll = roll, .pitch = pitch, .yaw = yaw, .rvec = rvec, .tvec = tvec};
+}
+
+void MyArucoDetector::draw_frame_axes(cv::Mat& image, const cv::Mat& rvec, const cv::Mat& tvec,
+                                      double length) {
+    cv::drawFrameAxes(image, calib_params_.camera_matrix(), calib_params_.dist_coeffs(), rvec, tvec,
+                      static_cast<float>(marker_length_ * length));
 }
