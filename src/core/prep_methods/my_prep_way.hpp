@@ -18,6 +18,12 @@ public:
 
     static void truncated_linear_stretch(cv::Mat& mat, double k = 2.5);
 
+    void set_params(double ssr_sigma, double downsample_scale_factor, double truncated_factor) {
+        ssr_sigma_ = ssr_sigma;
+        downsample_scale_factor_ = downsample_scale_factor;
+        truncated_factor_ = truncated_factor;
+    }
+
 private:
     cv::Size prefilter_ksize_;
     double ssr_sigma_;

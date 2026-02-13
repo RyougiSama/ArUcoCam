@@ -16,7 +16,7 @@ class VideoWorker : public QObject {
 
 public:
     VideoWorker();
-    ~VideoWorker();
+    ~VideoWorker() override;
 
 public slots:
     void start_working(const QString& stream_url);
@@ -25,6 +25,10 @@ public slots:
     void handle_cancel_preprocess_method();
     void handle_display_prep_img(bool display) { display_prep_img_ = display; }
     void handle_run_aruco_detect(bool run) { run_aruco_detect_ = run; }
+    void handle_set_params(double ssr_sigma, double downsample_scale_factor,
+                           double truncated_factor) {
+        img_prep_.my_prep_way_.set_params(ssr_sigma, downsample_scale_factor, truncated_factor);
+    }
 
 private:
     void grab_frame();

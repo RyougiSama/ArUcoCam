@@ -32,6 +32,8 @@ void MainPage::init_video_stream() {
     connect(video_worker_, &VideoWorker::aruco_data_updated, this,
             &MainPage::handle_aruco_data_updated);
 
+    connect(this, &MainPage::set_my_way_params, video_worker_, &VideoWorker::handle_set_params);
+
     work_thread_->start();
 }
 
@@ -56,6 +58,7 @@ MainPage::MainPage(QWidget* parent)
     ui_->use_img_proc_btn->setText("开启图像处理");
     ui_->display_processed_btn->setText("显示处理后图像");
     ui_->aruco_detect_btn->setText("开启ArUco检测");
+    ui_->set_params_btn->setText("设置预处理参数");
     init_method_combo();
 
     // Add validators to lineEdits
@@ -76,6 +79,8 @@ MainPage::MainPage(QWidget* parent)
             &MainPage::handle_display_processed_btn_checked);
     connect(ui_->aruco_detect_btn, &QPushButton::clicked, this,
             &MainPage::handle_aruco_detect_btn_checked);
+    connect(ui_->set_params_btn, &QPushButton::clicked, this,
+            &MainPage::handle_set_params_btn_checked);
 }
 
 MainPage::~MainPage() {
@@ -143,6 +148,12 @@ void MainPage::handle_aruco_detect_btn_checked(bool checked) {
     } else {
         ui_->aruco_detect_btn->setText("开启ArUco检测");
     }
+}
+
+void MainPage::handle_set_params_btn_checked() {
+    set_my_way_params(ui_->ssr_sigma_spinbox->value(), ui_->downsample_factor_spinbox->value(),
+                      ui_->clip_normalize_factor_spinbox->value());
+    QMessageBox::information(this, "Info", "设置成功");
 }
 
 void MainPage::handle_new_frame_ready(const QImage& frame) {

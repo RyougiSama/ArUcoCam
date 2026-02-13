@@ -15,7 +15,7 @@ auto MyPreprocessAlgorithm::process(const cv::Mat& raw_img) const -> cv::Mat {
     raw_img.convertTo(output_img, CV_32F);
 
     cv::GaussianBlur(raw_img, output_img, prefilter_ksize_, 0);
-    output_img = ssr_with_downsample(output_img, 80, 0.1);
+    output_img = ssr_with_downsample(output_img, ssr_sigma_, downsample_scale_factor_);
     truncated_linear_stretch(output_img, truncated_factor_);
 
     output_img.convertTo(output_img, CV_8U);

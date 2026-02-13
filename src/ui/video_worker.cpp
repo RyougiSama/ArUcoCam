@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/imgproc.hpp>
+#include <opencv2/objdetect/aruco_detector.hpp>
 #include <optional>
 #include <qimage.h>
 #include <qstring.h>
@@ -121,6 +122,7 @@ void VideoWorker::grab_frame() {
     // ArUco detection
     if (run_aruco_detect_) {
         const auto [ids, corners_vec] = aruco_detector_.detect(prep_img);
+        cv::aruco::drawDetectedMarkers(raw_frame, corners_vec, ids);
         for (size_t i{}; i < ids.size(); ++i) {
             const auto aruco_pos_opt = aruco_detector_.calc_aruco_pose(corners_vec[i]);
             if (!aruco_pos_opt) {

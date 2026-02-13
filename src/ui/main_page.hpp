@@ -33,6 +33,7 @@ private slots:
     void handle_use_img_proc_btn_checked(bool checked);
     void handle_display_processed_btn_checked(bool checked);
     void handle_aruco_detect_btn_checked(bool checked);
+    void handle_set_params_btn_checked();
 
     // Video stream
     void handle_new_frame_ready(const QImage& frame);
@@ -48,6 +49,8 @@ signals:
     // Image preprocess
     void use_preprocess_method(int combo_id);
     void cancel_preprocess_method();
+    void set_my_way_params(double ssr_sigma, double downsample_scale_factor,
+                           double truncated_factor);
 
 private:
     std::unique_ptr<Ui::main_page> ui_;
