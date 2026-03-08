@@ -180,7 +180,7 @@ void MainPage::handle_stream_error_occur(const QString& err_msg) {
 }
 
 void MainPage::handle_fps_updated(double fps) {
-    ui_->fps_label->setText(QString("FPS: %1").arg(fps, 0, 'f', 1));
+    ui_->fps_label->setText(QString("FPS: %1").arg(fps > 30. ? 30. : fps, 0, 'f', 1));
 }
 
 void MainPage::handle_aruco_data_updated(int id, double distance, double roll, double pitch,
